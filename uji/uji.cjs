@@ -7,7 +7,7 @@ let hal;
 (async()=>{await new Promise(y=>srv.listen(0,y));const U=`http://localhost:${srv.address().port}/pesanan/`,tmp=fs.mkdtempSync(path.join(os.tmpdir(),'uji-')),b=await chromium.launch(),c=await b.newContext({viewport:{width:800,height:1100},acceptDownloads:true}),p=await c.newPage(),salah=[];
 p.setDefaultTimeout(6000);p.on('pageerror',e=>{salah.push(e.message);console.log('galat halaman:',e.stack)});p.on('console',m=>console.log('konsol:',m.text()));console.log('Chromium',b.version());hal=p;const T=s=>p.textContent(s),tunggu=(s,t)=>p.waitForFunction(([s,t])=>document.querySelector(s)?.textContent.includes(t),[s,t]);
 const foto=async n=>process.env.FOTO&&p.screenshot({path:path.join(process.env.FOTO,n+'.png')});
-const pesan=async(n,e,h)=>{await p.click('[data-a=baru]:visible');await p.fill('#nama',n);await p.fill('#ekor',String(e));await p.fill('#harga',String(h));await p.click('[data-k=cara][data-v=belum]');await p.click('#f .pri');await tunggu('#toast','disimpan')};
+const pesan=async(n,e,h)=>{await p.click('[data-a=baru]:visible');await p.fill('#nama',n);await p.fill('#ekor',String(e));await p.fill('#harga',String(h));await p.click('[data-k=cara][data-v=belum]');await p.click('#f .pri');await p.waitForSelector('#dF',{state:'hidden'})};
 await p.goto(U);await tunggu('#note','Belum ada pesanan');assert(await p.isVisible('#na button'));await foto('kosong');
 await pesan('Contoh Satu',100,10000);await pesan('Contoh Dua',50,10000);assert(await p.isHidden('#note'));
 await p.reload();await tunggu('#all','1.500.000');
