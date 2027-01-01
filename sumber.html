@@ -296,15 +296,19 @@ function pulih(){const d=simpanan;if(!d||!siap)return;simpanan=null;if(d.v!=null
 const H=window.claude?.hot;
 H?.snapshot?.(()=>({v:view,b:bulan,s:st,c:cust,q:$('q').value,fb:$('fb').value,f:$('dF').open?Object.fromEntries(F.map(k=>[k,$(k).value])):null,e:edit?.id,p:$('dP').open?[byr,$('jml').value,$('ptgl').value]:null}));
 H?.ready?.(d=>{if(d&&d.v){simpanan=d;pulih()}});
-rute();
+lewatTautan();rute();
 const info=()=>{const s=perangkat.siapPasang(),t=perangkat.terpasang;$('ps').hidden=$('ps2').hidden=!s;$('pt').innerHTML=t?'Aplikasi sudah terpasang dan bisa dibuka tanpa internet.':s?'Setelah dipasang, aplikasi muncul di layar utama dan bisa dibuka tanpa internet.':/iPad|iPhone|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1?'Di Safari, tekan Bagikan, lalu <b>Tambah ke Layar Utama</b>.':'Di Chrome, tekan titik tiga, lalu <b>Instal aplikasi</b>.';
  const c=perangkat.waktu('cadangan');$('ct').textContent=c?'Cadangan terakhir: '+new Date(c).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})+'.':'Belum pernah dicadangkan di perangkat ini.'};
 perangkat.ubahPasang=info;
 /* Kosong: ajak membuka cadangan. Berisi: ingatkan bila ada perubahan dan cadangan terakhir lebih dari 14 hari. */
 const ingat=()=>{const c=perangkat.waktu('cadangan');$('na').hidden=!!D.length;$('note').classList.add('biasa');note(!D.length?'Belum ada pesanan di perangkat ini. Kalau punya berkas data atau cadangan, buka di sini. Kalau tidak, langsung tekan tombol + untuk mencatat pesanan baru.':c&&perangkat.waktu('ubah')>c&&Date.now()-c>12096e5?'Sudah lebih dari 14 hari sejak cadangan terakhir. Buka Cara pakai, lalu tekan Simpan cadangan.':'')};
-$('fc').onchange=async e=>{const b=e.target.files[0];if(!b)return;const o=perangkat.cek(await b.text().catch(()=>''));if(!o)return toast('Berkas ini bukan cadangan Pesanan Ayaka Farm.');const n=Object.keys(o).length,lama=await perangkat.semua().catch(()=>null);if(!lama)return toast('Data di perangkat ini tidak bisa dibaca. Coba lagi.');
+$('fc').onchange=async e=>{const b=e.target.files[0];if(!b)return;const o=perangkat.cek(await b.text().catch(()=>''));if(!o)return toast('Berkas ini bukan cadangan Pesanan Ayaka Farm.');muat(o)};
+async function muat(o){const n=Object.keys(o).length,lama=await perangkat.semua().catch(()=>null);if(!lama)return toast('Data di perangkat ini tidak bisa dibaca. Coba lagi.');
  const isi=async()=>{try{await perangkat.ganti(o);perangkat.catat();bulan='';if($('dB').open)$('dB').close();gambar();ingat();toast(`${N(n)} pesanan dibuka`,()=>perangkat.ganti(lama))}catch(e){toast(pesanErr(e))}};
- const m=Object.keys(lama).length;if(!m)return isi();tanya('Ganti data di perangkat ini?',`${N(m)} pesanan di perangkat ini akan diganti dengan ${N(n)} pesanan dari cadangan.`,'Ganti data',isi)};
+ const m=Object.keys(lama).length;if(!m)return isi();tanya('Ganti data di perangkat ini?',`${N(m)} pesanan di perangkat ini akan diganti dengan ${N(n)} pesanan dari cadangan.`,'Ganti data',isi)}
+/* Tautan #buka=KUNCI mengisi data dari data.bin yang terkunci. Kunci hanya ada di tautan dan tidak dikirim ke server. */
+async function lewatTautan(){const k=location.hash.match(/^#buka=([\w-]{43})$/)?.[1];if(!k)return;history.replaceState(null,'',location.pathname);try{const o=perangkat.cek(await perangkat.bukaKunci(k));if(!o)throw 0;muat(o)}catch{toast('Data belum bisa dimuat. Periksa internet lalu buka tautannya lagi.')}}
+addEventListener('hashchange',lewatTautan);
 (async()=>{const tm=setTimeout(()=>note(siap?'Data mungkin belum yang terbaru. Aplikasi masih mencoba tersambung.':'Data pesanan belum bisa dimuat. Tutup aplikasi lalu buka lagi.'),10000);
  window.claude?.use?.('downloads').then(x=>dl=x).catch(()=>{});
  try{db=await window.claude?.use?.('db')}catch{}

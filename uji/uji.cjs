@@ -20,6 +20,9 @@ fs.writeFileSync(path.join(tmp,'x.json'),'{"a":1}');await p.setInputFiles('#fc',
 await p.setInputFiles('#fc',cad);await tunggu('#ki','3 pesanan');await p.click('#kY');await tunggu('#all','1.500.000');await p.click('#toast button');await tunggu('#all','1.600.000');
 // dua tab tetap sama
 const q=await c.newPage();await q.goto(U);await q.waitForFunction(()=>document.querySelector('#all').textContent.includes('1.600.000'));await pesan('Contoh Empat',10,10000);await q.waitForFunction(()=>document.querySelector('#all').textContent.includes('1.700.000'));await q.close();
+// tautan berkunci mengisi perangkat kosong; kunci salah tidak mengubah apa pun
+const cr=require('crypto'),kc=cr.randomBytes(32),iv=cr.randomBytes(12),cf=cr.createCipheriv('aes-256-gcm',kc,iv),z=require('zlib').gzipSync(fs.readFileSync(cad)),bin=Buffer.concat([iv,cf.update(z),cf.final(),cf.getAuthTag()]);
+const c2=await b.newContext();await c2.route('**/data.bin',r=>r.fulfill({body:bin}));const t=await c2.newPage();await t.goto(U+'#buka='+cr.randomBytes(32).toString('base64url'));await t.waitForFunction(()=>document.querySelector('#toast').textContent.includes('belum bisa dimuat'));await t.goto('about:blank');await t.goto(U+'#buka='+kc.toString('base64url'));await t.waitForFunction(()=>document.querySelector('#all').textContent.includes('1.500.000'));assert(!t.url().includes('buka='));await c2.close();
 // bisa dipasang menurut Chrome, dan jalan saat server mati
 await p.evaluate(()=>navigator.serviceWorker.ready);const s=await c.newCDPSession(p),e=await s.send('Page.getInstallabilityErrors');console.log('galat pasang:',JSON.stringify(e.installabilityErrors));
 srv.closeAllConnections();await new Promise(y=>srv.close(y));await p.goto('about:blank');await p.goto(U);await tunggu('#all','1.700.000');assert(await p.evaluate(()=>document.fonts.ready.then(()=>document.fonts.check('16px Inter'))));await pesan('Contoh Lima',10,10000);await tunggu('#all','1.800.000');

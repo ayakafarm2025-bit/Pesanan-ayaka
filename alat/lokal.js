@@ -18,7 +18,9 @@ const unduh=(nama,isi,jenis)=>{const a=document.createElement('a');a.href=URL.cr
 window.claude={use:async k=>k==='db'?(await buka(),db):k==='downloads'?{save:async x=>unduh(x.filename,x.data,'text/csv;charset=utf-8')}:null};
 const ganti=async o=>{await tx('readwrite',s=>{s.clear();for(const k in o)s.put(o[k],k)});await berubah()};
 const cek=t=>{let j;try{j=JSON.parse(t)}catch{}const o=j?.aplikasi==='pesanan-ayaka-farm'&&j.pesanan;if(!o||typeof o!=='object'||Array.isArray(o)||!Object.values(o).every(x=>x&&typeof x==='object'&&typeof x.bulan==='string'&&Array.isArray(x.bayar)))return null;return o};
-let acara=null;const P=window.perangkat={semua,ganti,cek,terpasang:matchMedia('(display-mode: standalone)').matches,siapPasang:()=>!!acara,ubahPasang:()=>{},
+let acara=null;const P=window.perangkat={semua,ganti,cek,
+ bukaKunci:async k=>{const r=await fetch('data.bin',{cache:'no-store'});if(!r.ok)throw 0;const b=new Uint8Array(await r.arrayBuffer()),q=await crypto.subtle.importKey('raw',Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']),d=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},q,b.slice(12));return new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('gzip'))).text()},
+ terpasang:matchMedia('(display-mode: standalone)').matches,siapPasang:()=>!!acara,ubahPasang:()=>{},
  pasang:async()=>{const a=acara;acara=null;await a.prompt();const r=await a.userChoice;P.ubahPasang();return r.outcome},
  cadangkan:async()=>{const o=await semua(),d=new Date,t=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);unduh(`cadangan-pesanan-ayaka-${t}.json`,JSON.stringify({aplikasi:'pesanan-ayaka-farm',versi:1,dibuat:d.toISOString(),pesanan:o}),'application/json');P.catat();return Object.keys(o).length},
  catat:()=>{try{localStorage.setItem('pesanan-cadangan',Date.now())}catch{}},
